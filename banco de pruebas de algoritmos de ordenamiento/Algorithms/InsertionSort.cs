@@ -7,12 +7,17 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
         public void Sort(int[] data, CancellationToken cancellationToken = default)
         {
+            if (data == null || data.Length <= 1)
+            {
+                return;
+            }
+
             int n = data.Length;
             for (int i = 1; i < n; i++)
             {
-                if ((i & 1023) == 0)
+                if ((i & 1023) == 0 && cancellationToken.IsCancellationRequested)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    return;
                 }
 
                 int key = data[i];

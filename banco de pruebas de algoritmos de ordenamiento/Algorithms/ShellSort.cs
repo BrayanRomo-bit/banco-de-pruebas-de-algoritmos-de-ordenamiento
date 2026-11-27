@@ -7,6 +7,11 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
         public void Sort(int[] data, CancellationToken cancellationToken = default)
         {
+            if (data == null || data.Length <= 1)
+            {
+                return;
+            }
+
             int n = data.Length;
             int gap = 1;
             while (gap < n / 3)
@@ -16,7 +21,10 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
             while (gap >= 1)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
                 for (int i = gap; i < n; i++)
                 {
                     int temp = data[i];

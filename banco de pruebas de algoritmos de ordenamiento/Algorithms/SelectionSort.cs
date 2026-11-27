@@ -7,10 +7,19 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
         public void Sort(int[] data, CancellationToken cancellationToken = default)
         {
+            if (data == null || data.Length <= 1)
+            {
+                return;
+            }
+
             int n = data.Length;
             for (int i = 0; i < n - 1; i++)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+
                 int minIndex = i;
                 for (int j = i + 1; j < n; j++)
                 {

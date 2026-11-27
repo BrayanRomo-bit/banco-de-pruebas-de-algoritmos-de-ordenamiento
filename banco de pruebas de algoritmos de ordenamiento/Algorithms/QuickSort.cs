@@ -7,7 +7,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
         public void Sort(int[] data, CancellationToken cancellationToken = default)
         {
-            if (data.Length <= 1)
+            if (data == null || data.Length <= 1)
             {
                 return;
             }
@@ -23,9 +23,9 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
                     continue;
                 }
 
-                if (right - left > 4096)
+                if (right - left > 4096 && cancellationToken.IsCancellationRequested)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    return;
                 }
 
                 int pivotIndex = PartitionMedianOfThree(data, left, right);

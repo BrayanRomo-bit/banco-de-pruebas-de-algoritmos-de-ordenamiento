@@ -38,12 +38,23 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Services
             {
                 foreach (DataCondition condition in conditions)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        return results;
+                    }
+
                     int[] baseData = await DatasetGenerator.GenerateAsync(size, condition, 42, cancellationToken);
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        return results;
+                    }
 
                     foreach (ISortAlgorithm algorithm in algorithms)
                     {
-                        cancellationToken.ThrowIfCancellationRequested();
+                        if (cancellationToken.IsCancellationRequested)
+                        {
+                            return results;
+                        }
 
                         progress?.Report(new BenchmarkProgress
                         {
@@ -54,16 +65,21 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Services
                             CurrentCondition = condition
                         });
 
-                        BenchmarkResult result = await Task.Run(() =>
+                        BenchmarkResult? result = await Task.Run(() =>
                         {
                             int[] workingCopy = DatasetGenerator.Clone(baseData);
-                            Process currentProcess = Process.GetCurrentProcess();
+                            using Process currentProcess = Process.GetCurrentProcess();
                             TimeSpan cpuStart = currentProcess.TotalProcessorTime;
                             Stopwatch stopwatch = Stopwatch.StartNew();
 
                             algorithm.Sort(workingCopy, cancellationToken);
 
                             stopwatch.Stop();
+                            if (cancellationToken.IsCancellationRequested)
+                            {
+                                return null;
+                            }
+
                             TimeSpan cpuEnd = currentProcess.TotalProcessorTime;
                             bool sorted = DatasetGenerator.IsSortedAscending(workingCopy);
 
@@ -76,7 +92,12 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Services
                                 CpuMilliseconds = Math.Max(0, (cpuEnd - cpuStart).TotalMilliseconds),
                                 IsSorted = sorted
                             };
-                        }, cancellationToken);
+                        });
+
+                        if (result == null || cancellationToken.IsCancellationRequested)
+                        {
+                            return results;
+                        }
 
                         results.Add(result);
                         completedSteps++;

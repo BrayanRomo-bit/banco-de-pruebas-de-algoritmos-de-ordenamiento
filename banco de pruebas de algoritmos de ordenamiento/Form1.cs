@@ -49,6 +49,11 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento
 
             Progress<BenchmarkProgress> progress = new Progress<BenchmarkProgress>(update =>
             {
+                if (IsDisposed || Disposing)
+                {
+                    return;
+                }
+
                 if (update.LatestResult != null)
                 {
                     AddResultRow(update.LatestResult);
@@ -57,7 +62,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento
                     pnlGrafica.Invalidate();
                 }
 
-                if (update.CompletedSteps < update.TotalSteps)
+                if (update.CompletedSteps < update.TotalSteps && !(_cancellationTokenSource?.IsCancellationRequested ?? false))
                 {
                     lblEstado.Text = $"Ejecutando {update.CurrentAlgorithm} | {update.CurrentSize:N0} registros | {update.CurrentCondition}";
                 }
@@ -66,21 +71,43 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento
             try
             {
                 await _runner.RunAsync(algorithms, sizes, conditions, progress, _cancellationTokenSource.Token);
-                lblEstado.Text = $"Pruebas completadas: {_results.Count} ejecuciones registradas.";
+                if (!IsDisposed && !Disposing)
+                {
+                    lblEstado.Text = _cancellationTokenSource.IsCancellationRequested
+                        ? $"Ejecucion cancelada. {_results.Count} resultados conservados."
+                        : $"Pruebas completadas: {_results.Count} ejecuciones registradas.";
+                }
             }
             catch (OperationCanceledException)
             {
-                lblEstado.Text = $"Ejecucion cancelada. {_results.Count} resultados conservados.";
+                if (!IsDisposed && !Disposing)
+                {
+                    lblEstado.Text = $"Ejecucion cancelada. {_results.Count} resultados conservados.";
+                }
             }
             catch (Exception ex)
             {
-                lblEstado.Text = $"Error durante la ejecucion: {ex.Message}";
+                if (!IsDisposed && !Disposing)
+                {
+                    lblEstado.Text = $"Error durante la ejecucion: {ex.Message}";
+                }
             }
             finally
             {
                 _cancellationTokenSource?.Dispose();
                 _cancellationTokenSource = null;
-                SetRunningState(false);
+                if (!IsDisposed && !Disposing)
+                {
+                    SetRunningState(false);
+                }
+            }
+        }
+
+        private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            if (_cancellationTokenSource != null && !_cancellationTokenSource.IsCancellationRequested)
+            {
+                _cancellationTokenSource.Cancel();
             }
         }
 
@@ -153,6 +180,11 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento
 
             int width = pnlGrafica.ClientSize.Width;
             int height = pnlGrafica.ClientSize.Height;
+            if (width < 120 || height < 80)
+            {
+                return;
+            }
+
             int leftMargin = Math.Min(170, Math.Max(110, width / 5));
             int rightMargin = 95;
             int topMargin = 42;

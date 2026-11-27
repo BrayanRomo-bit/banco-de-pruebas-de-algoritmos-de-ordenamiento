@@ -50,13 +50,22 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Services
         {
             return Task.Run(() =>
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return Array.Empty<int>();
+                }
+
                 return Generate(size, condition, seed);
-            }, cancellationToken);
+            });
         }
 
         public static int[] Clone(int[] source)
         {
+            if (source == null || source.Length == 0)
+            {
+                return Array.Empty<int>();
+            }
+
             int[] copy = new int[source.Length];
             Array.Copy(source, copy, source.Length);
             return copy;
@@ -64,6 +73,11 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Services
 
         public static bool IsSortedAscending(int[] data)
         {
+            if (data == null || data.Length <= 1)
+            {
+                return true;
+            }
+
             for (int i = 1; i < data.Length; i++)
             {
                 if (data[i] < data[i - 1])

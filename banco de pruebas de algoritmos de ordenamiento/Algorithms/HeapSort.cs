@@ -7,13 +7,18 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
         public void Sort(int[] data, CancellationToken cancellationToken = default)
         {
+            if (data == null || data.Length <= 1)
+            {
+                return;
+            }
+
             int n = data.Length;
 
             for (int i = n / 2 - 1; i >= 0; i--)
             {
-                if ((i & 4095) == 0)
+                if ((i & 4095) == 0 && cancellationToken.IsCancellationRequested)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    return;
                 }
 
                 Heapify(data, n, i);
@@ -21,9 +26,9 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
             for (int i = n - 1; i > 0; i--)
             {
-                if ((i & 4095) == 0)
+                if ((i & 4095) == 0 && cancellationToken.IsCancellationRequested)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    return;
                 }
 
                 int temp = data[0];
