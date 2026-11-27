@@ -1,0 +1,110 @@
+using System.Diagnostics;
+using banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms;
+using banco_de_pruebas_de_algoritmos_de_ordenamiento.Models;
+
+namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Services
+{
+    public sealed class BenchmarkRunner
+    {
+        public static IReadOnlyList<ISortAlgorithm> GetDefaultAlgorithms()
+        {
+            return new ISortAlgorithm[]
+            {
+                new BubbleSort(),
+                new SelectionSort(),
+                new InsertionSort(),
+                new ShellSort(),
+                new MergeSort(),
+                new QuickSort(),
+                new HeapSort(),
+                new RadixSort()
+            };
+        }
+
+        public async Task<IReadOnlyList<BenchmarkResult>> RunAsync(
+            IReadOnlyList<ISortAlgorithm> algorithms,
+            IReadOnlyList<int> sizes,
+            IReadOnlyList<DataCondition> conditions,
+            IProgress<BenchmarkProgress>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            List<BenchmarkResult> results = new List<BenchmarkResult>();
+            int totalSteps = algorithms.Count * sizes.Count * conditions.Count;
+            int completedSteps = 0;
+
+            WarmUp(algorithms);
+
+            foreach (int size in sizes)
+            {
+                foreach (DataCondition condition in conditions)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    int[] baseData = await DatasetGenerator.GenerateAsync(size, condition, 42, cancellationToken);
+
+                    foreach (ISortAlgorithm algorithm in algorithms)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+
+                        progress?.Report(new BenchmarkProgress
+                        {
+                            CompletedSteps = completedSteps,
+                            TotalSteps = totalSteps,
+                            CurrentAlgorithm = algorithm.Name,
+                            CurrentSize = size,
+                            CurrentCondition = condition
+                        });
+
+                        BenchmarkResult result = await Task.Run(() =>
+                        {
+                            int[] workingCopy = DatasetGenerator.Clone(baseData);
+                            Process currentProcess = Process.GetCurrentProcess();
+                            TimeSpan cpuStart = currentProcess.TotalProcessorTime;
+                            Stopwatch stopwatch = Stopwatch.StartNew();
+
+                            algorithm.Sort(workingCopy, cancellationToken);
+
+                            stopwatch.Stop();
+                            TimeSpan cpuEnd = currentProcess.TotalProcessorTime;
+                            bool sorted = DatasetGenerator.IsSortedAscending(workingCopy);
+
+                            return new BenchmarkResult
+                            {
+                                AlgorithmName = algorithm.Name,
+                                DatasetSize = size,
+                                Condition = condition,
+                                ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
+                                CpuMilliseconds = Math.Max(0, (cpuEnd - cpuStart).TotalMilliseconds),
+                                IsSorted = sorted
+                            };
+                        }, cancellationToken);
+
+                        results.Add(result);
+                        completedSteps++;
+
+                        progress?.Report(new BenchmarkProgress
+                        {
+                            CompletedSteps = completedSteps,
+                            TotalSteps = totalSteps,
+                            CurrentAlgorithm = algorithm.Name,
+                            CurrentSize = size,
+                            CurrentCondition = condition,
+                            LatestResult = result
+                        });
+                    }
+                }
+            }
+
+            return results;
+        }
+
+        private static void WarmUp(IReadOnlyList<ISortAlgorithm> algorithms)
+        {
+            int[] sample = DatasetGenerator.Generate(64, DataCondition.Aleatorio, 1);
+            foreach (ISortAlgorithm algorithm in algorithms)
+            {
+                int[] copy = DatasetGenerator.Clone(sample);
+                algorithm.Sort(copy, CancellationToken.None);
+            }
+        }
+    }
+}
