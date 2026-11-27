@@ -39,6 +39,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento
 
             _results.Clear();
             dgvResultados.Rows.Clear();
+            SyncChartFilters(sizes[0], conditions[0]);
             pnlGrafica.Invalidate();
 
             SetRunningState(true);
@@ -133,6 +134,46 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento
         private void FiltroGrafica_SelectedIndexChanged(object? sender, EventArgs e)
         {
             pnlGrafica.Invalidate();
+        }
+
+        private void tabContenido_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (tabContenido.SelectedTab == tabGrafica)
+            {
+                EnsureValidChartFilter();
+                pnlGrafica.Invalidate();
+            }
+        }
+
+        private void SyncChartFilters(int size, DataCondition condition)
+        {
+            string sizeText = size.ToString();
+            if (cmbFiltroTamanoGrafica.Items.Contains(sizeText))
+            {
+                cmbFiltroTamanoGrafica.SelectedItem = sizeText;
+            }
+
+            string conditionText = condition.ToString();
+            if (cmbFiltroCondicionGrafica.Items.Contains(conditionText))
+            {
+                cmbFiltroCondicionGrafica.SelectedItem = conditionText;
+            }
+        }
+
+        private void EnsureValidChartFilter()
+        {
+            if (_results.Count == 0)
+            {
+                return;
+            }
+
+            if (!int.TryParse(cmbFiltroTamanoGrafica.SelectedItem?.ToString(), out int targetSize) ||
+                !Enum.TryParse(cmbFiltroCondicionGrafica.SelectedItem?.ToString(), out DataCondition targetCondition) ||
+                !_results.Any(r => r.DatasetSize == targetSize && r.Condition == targetCondition))
+            {
+                BenchmarkResult first = _results[0];
+                SyncChartFilters(first.DatasetSize, first.Condition);
+            }
         }
 
         private void pnlGrafica_Resize(object? sender, EventArgs e)

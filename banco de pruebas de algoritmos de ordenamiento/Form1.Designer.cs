@@ -225,6 +225,7 @@
             tabContenido.SelectedIndex = 0;
             tabContenido.Size = new Size(930, 496);
             tabContenido.TabIndex = 1;
+            tabContenido.SelectedIndexChanged += tabContenido_SelectedIndexChanged;
             // 
             // tabResultados
             // 
