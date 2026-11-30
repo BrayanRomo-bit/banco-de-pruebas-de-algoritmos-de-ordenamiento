@@ -5,19 +5,20 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
         public string Name => "Burbuja";
         public string Complexity => "O(n^2)";
 
-        public void Sort(int[] data, CancellationToken cancellationToken = default)
+        public long Sort(int[] data, CancellationToken cancellationToken = default)
         {
             if (data == null || data.Length <= 1)
             {
-                return;
+                return 0;
             }
 
+            long swaps = 0;
             int n = data.Length;
             for (int i = 0; i < n - 1; i++)
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
-                    return;
+                    return swaps;
                 }
 
                 bool swapped = false;
@@ -28,6 +29,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
                         int temp = data[j];
                         data[j] = data[j + 1];
                         data[j + 1] = temp;
+                        swaps++;
                         swapped = true;
                     }
                 }
@@ -37,6 +39,8 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
                     break;
                 }
             }
+
+            return swaps;
         }
     }
 }

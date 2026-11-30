@@ -5,19 +5,20 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
         public string Name => "Seleccion";
         public string Complexity => "O(n^2)";
 
-        public void Sort(int[] data, CancellationToken cancellationToken = default)
+        public long Sort(int[] data, CancellationToken cancellationToken = default)
         {
             if (data == null || data.Length <= 1)
             {
-                return;
+                return 0;
             }
 
+            long swaps = 0;
             int n = data.Length;
             for (int i = 0; i < n - 1; i++)
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
-                    return;
+                    return swaps;
                 }
 
                 int minIndex = i;
@@ -34,8 +35,11 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
                     int temp = data[i];
                     data[i] = data[minIndex];
                     data[minIndex] = temp;
+                    swaps++;
                 }
             }
+
+            return swaps;
         }
     }
 }

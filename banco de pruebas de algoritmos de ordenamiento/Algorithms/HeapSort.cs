@@ -5,41 +5,45 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
         public string Name => "Monticulos (Heap)";
         public string Complexity => "O(n log n)";
 
-        public void Sort(int[] data, CancellationToken cancellationToken = default)
+        public long Sort(int[] data, CancellationToken cancellationToken = default)
         {
             if (data == null || data.Length <= 1)
             {
-                return;
+                return 0;
             }
 
+            long swaps = 0;
             int n = data.Length;
 
             for (int i = n / 2 - 1; i >= 0; i--)
             {
                 if ((i & 4095) == 0 && cancellationToken.IsCancellationRequested)
                 {
-                    return;
+                    return swaps;
                 }
 
-                Heapify(data, n, i);
+                Heapify(data, n, i, ref swaps);
             }
 
             for (int i = n - 1; i > 0; i--)
             {
                 if ((i & 4095) == 0 && cancellationToken.IsCancellationRequested)
                 {
-                    return;
+                    return swaps;
                 }
 
                 int temp = data[0];
                 data[0] = data[i];
                 data[i] = temp;
+                swaps++;
 
-                Heapify(data, i, 0);
+                Heapify(data, i, 0, ref swaps);
             }
+
+            return swaps;
         }
 
-        private static void Heapify(int[] data, int heapSize, int root)
+        private static void Heapify(int[] data, int heapSize, int root, ref long swaps)
         {
             while (true)
             {
@@ -65,6 +69,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
                 int temp = data[root];
                 data[root] = data[largest];
                 data[largest] = temp;
+                swaps++;
                 root = largest;
             }
         }

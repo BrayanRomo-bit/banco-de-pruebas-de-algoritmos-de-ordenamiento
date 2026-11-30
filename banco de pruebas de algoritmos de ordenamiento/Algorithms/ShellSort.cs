@@ -5,13 +5,14 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
         public string Name => "Shell";
         public string Complexity => "O(n log^2 n)";
 
-        public void Sort(int[] data, CancellationToken cancellationToken = default)
+        public long Sort(int[] data, CancellationToken cancellationToken = default)
         {
             if (data == null || data.Length <= 1)
             {
-                return;
+                return 0;
             }
 
+            long swaps = 0;
             int n = data.Length;
             int gap = 1;
             while (gap < n / 3)
@@ -23,8 +24,9 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
-                    return;
+                    return swaps;
                 }
+
                 for (int i = gap; i < n; i++)
                 {
                     int temp = data[i];
@@ -33,6 +35,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
                     {
                         data[j] = data[j - gap];
                         j -= gap;
+                        swaps++;
                     }
 
                     data[j] = temp;
@@ -40,6 +43,8 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
                 gap /= 3;
             }
+
+            return swaps;
         }
     }
 }

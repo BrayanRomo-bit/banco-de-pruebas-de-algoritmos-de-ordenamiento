@@ -304,6 +304,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento
                 result.Condition.ToString(),
                 result.ElapsedMilliseconds.ToString("N3"),
                 result.CpuMilliseconds.ToString("N3"),
+                result.Swaps.ToString("N0"),
                 result.IsSorted ? "Correcto" : "Error");
         }
 

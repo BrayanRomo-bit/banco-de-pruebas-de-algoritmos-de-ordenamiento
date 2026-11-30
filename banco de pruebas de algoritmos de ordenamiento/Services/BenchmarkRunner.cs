@@ -72,7 +72,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Services
                             TimeSpan cpuStart = currentProcess.TotalProcessorTime;
                             Stopwatch stopwatch = Stopwatch.StartNew();
 
-                            algorithm.Sort(workingCopy, cancellationToken);
+                            long swaps = algorithm.Sort(workingCopy, cancellationToken);
 
                             stopwatch.Stop();
                             if (cancellationToken.IsCancellationRequested)
@@ -90,6 +90,7 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Services
                                 Condition = condition,
                                 ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
                                 CpuMilliseconds = Math.Max(0, (cpuEnd - cpuStart).TotalMilliseconds),
+                                Swaps = swaps,
                                 IsSorted = sorted
                             };
                         });

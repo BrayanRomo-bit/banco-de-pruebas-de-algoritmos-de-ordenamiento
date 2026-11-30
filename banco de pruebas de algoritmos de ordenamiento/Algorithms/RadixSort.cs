@@ -5,11 +5,11 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
         public string Name => "Radix";
         public string Complexity => "O(n * k)";
 
-        public void Sort(int[] data, CancellationToken cancellationToken = default)
+        public long Sort(int[] data, CancellationToken cancellationToken = default)
         {
             if (data == null || data.Length <= 1)
             {
-                return;
+                return 0;
             }
 
             int n = data.Length;
@@ -20,8 +20,9 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
-                    return;
+                    return 0;
                 }
+
                 Array.Clear(count, 0, 256);
 
                 for (int i = 0; i < n; i++)
@@ -45,6 +46,8 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
 
                 Array.Copy(output, data, n);
             }
+
+            return 0;
         }
     }
 }

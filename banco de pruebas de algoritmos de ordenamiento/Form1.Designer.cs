@@ -21,6 +21,7 @@
         private DataGridViewTextBoxColumn colCondicion;
         private DataGridViewTextBoxColumn colTiempoMs;
         private DataGridViewTextBoxColumn colCpuMs;
+        private DataGridViewTextBoxColumn colIntercambios;
         private DataGridViewTextBoxColumn colEstado;
         private TabPage tabGrafica;
         private TableLayoutPanel tlpGrafica;
@@ -66,6 +67,7 @@
             colCondicion = new DataGridViewTextBoxColumn();
             colTiempoMs = new DataGridViewTextBoxColumn();
             colCpuMs = new DataGridViewTextBoxColumn();
+            colIntercambios = new DataGridViewTextBoxColumn();
             colEstado = new DataGridViewTextBoxColumn();
             tabGrafica = new TabPage();
             tlpGrafica = new TableLayoutPanel();
@@ -258,7 +260,7 @@
             dgvResultados.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             dgvResultados.ColumnHeadersHeight = 36;
             dgvResultados.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgvResultados.Columns.AddRange(new DataGridViewColumn[] { colAlgoritmo, colTamano, colCondicion, colTiempoMs, colCpuMs, colEstado });
+            dgvResultados.Columns.AddRange(new DataGridViewColumn[] { colAlgoritmo, colTamano, colCondicion, colTiempoMs, colCpuMs, colIntercambios, colEstado });
             dgvResultados.Dock = DockStyle.Fill;
             dgvResultados.EnableHeadersVisualStyles = false;
             dgvResultados.GridColor = Color.FromArgb(233, 236, 239);
@@ -311,6 +313,11 @@
             colCpuMs.MinimumWidth = 6;
             colCpuMs.Name = "colCpuMs";
             colCpuMs.ReadOnly = true;
+            colIntercambios.FillWeight = 16F;
+            colIntercambios.HeaderText = "Intercambios";
+            colIntercambios.MinimumWidth = 6;
+            colIntercambios.Name = "colIntercambios";
+            colIntercambios.ReadOnly = true;
             // 
             // colEstado
             // 

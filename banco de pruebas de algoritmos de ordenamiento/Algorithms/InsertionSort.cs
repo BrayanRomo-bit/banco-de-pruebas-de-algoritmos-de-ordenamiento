@@ -5,19 +5,20 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
         public string Name => "Insercion";
         public string Complexity => "O(n^2)";
 
-        public void Sort(int[] data, CancellationToken cancellationToken = default)
+        public long Sort(int[] data, CancellationToken cancellationToken = default)
         {
             if (data == null || data.Length <= 1)
             {
-                return;
+                return 0;
             }
 
+            long swaps = 0;
             int n = data.Length;
             for (int i = 1; i < n; i++)
             {
                 if ((i & 1023) == 0 && cancellationToken.IsCancellationRequested)
                 {
-                    return;
+                    return swaps;
                 }
 
                 int key = data[i];
@@ -26,10 +27,13 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
                 {
                     data[j + 1] = data[j];
                     j--;
+                    swaps++;
                 }
 
                 data[j + 1] = key;
             }
+
+            return swaps;
         }
     }
 }

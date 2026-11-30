@@ -5,15 +5,16 @@ namespace banco_de_pruebas_de_algoritmos_de_ordenamiento.Algorithms
         public string Name => "Mezcla (Merge)";
         public string Complexity => "O(n log n)";
 
-        public void Sort(int[] data, CancellationToken cancellationToken = default)
+        public long Sort(int[] data, CancellationToken cancellationToken = default)
         {
             if (data == null || data.Length <= 1)
             {
-                return;
+                return 0;
             }
 
             int[] buffer = new int[data.Length];
             SortRange(data, buffer, 0, data.Length - 1, cancellationToken);
+            return 0;
         }
 
         private static void SortRange(int[] data, int[] buffer, int left, int right, CancellationToken cancellationToken)
